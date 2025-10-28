@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movie Knowledge Graph</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .connection-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .card pre {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+            padding: 8px;
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .card .text-primary {
+            font-size: 0.9em;
+        }
+
+        .results-section {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .connection-status.connected { background-color: #28a745; }
+        .connection-status.disconnected { background-color: #dc3545; }
+        .connection-status.connecting { background-color: #ffc107; }
+        .query-section { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #dee2e6; }
+        .results-section { min-height: 200px; }
+        .card { margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="text-center mb-4">Movie Knowledge Graph</h1>
+        
+        <!-- Connection Status -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Neo4j Connection</h5>
+                        <span id="connectionStatus">
+                            <span class="connection-status disconnected"></span>
+                            Disconnected
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <input type="text" class="form-control mb-2" id="uri" placeholder="Neo4j URI" value="neo4j+s://c5ac7dd8.databases.neo4j.io">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="text" class="form-control mb-2" id="username" placeholder="Username" value="neo4j">
+                            </div>
+                            <div class="col-md-3">
+                                <input type="password" class="form-control mb-2" id="password" placeholder="Password" value="Wn49cJt5TyXAtieXMuovhJxpIa68qAbd2loWV17pNNQ">
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary w-100" id="connectBtn">Connect to AuraDB</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Creation Section -->
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Create Movies</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="movieTitle" placeholder="Movie Title">
+                        </div>
+                        <div class="mb-3">
+                            <input type="number" class="form-control" id="movieYear" placeholder="Release Year">
+                        </div>
+                        <button class="btn btn-primary w-100" id="createMovieBtn">Create Movie</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Create Actors</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="actorName" placeholder="Actor Name">
+                        </div>
+                        <button class="btn btn-primary w-100" id="createActorBtn">Create Actor</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Create Directors</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <input type="text" class="form-control" id="directorName" placeholder="Director Name">
+                        </div>
+                        <button class="btn btn-primary w-100" id="createDirectorBtn">Create Director</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+                
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Create Relationships</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <select class="form-select mb-2" id="actorSelect">
+                                    <option value="">Select Actor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <select class="form-select mb-2" id="movieSelect">
+                                    <option value="">Select Movie</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <input type="text" class="form-control mb-2" id="roleName" placeholder="Role Name">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100 mb-3" id="createActedInBtn">Create ACTED_IN Relationship</button>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <select class="form-select mb-2" id="directorSelect">
+                                    <option value="">Select Director</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <select class="form-select mb-2" id="directedMovieSelect">
+                                    <option value="">Select Movie</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100" id="createDirectedBtn">Create DIRECTED Relationship</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Query Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Query Knowledge Graph</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="query-section">
+                            <h6>Find all actors in "Inception"</h6>
+                            <button class="btn btn-success" id="queryActorsInInception">Execute Query</button>
+                        </div>
+                        
+                        <div class="query-section">
+                            <h6>Find movies directed by Christopher Nolan</h6>
+                            <button class="btn btn-success" id="queryNolanMovies">Execute Query</button>
+                        </div>
+                        
+                        <div class="query-section">
+                            <h6>Find co-stars of Leonardo DiCaprio</h6>
+                            <button class="btn btn-success" id="queryDiCaprioCoStars">Execute Query</button>
+                        </div>
+                        
+                        <div class="query-section">
+                            <h6>Custom Cypher Query</h6>
+                            <div class="input-group mb-2">
+                                <input type="text" class="form-control" id="customQuery" placeholder="MATCH (n) RETURN n LIMIT 10">
+                                <button class="btn btn-success" id="executeCustomQuery">Execute</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Query Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="queryResults" class="results-section">
+                            <p class="text-muted">No query executed yet. Connect to Neo4j and run a query to see results.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Initialize Sample Data -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Initialize Sample Data</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Click the button below to create the sample data as described in the requirements:</p>
+                        <ul>
+                            <li><strong>3 movies:</strong> Inception (2010), Interstellar (2014), Django Unchained (2012)</li>
+                            <li><strong>5 actors:</strong> Leonardo DiCaprio, Joseph Gordon-Levitt, Matthew McConaughey, Anne Hathaway, Jamie Foxx</li>
+                            <li><strong>2 directors:</strong> Christopher Nolan, Quentin Tarantino</li>
+                            <li><strong>Relationships:</strong> ACTED_IN and DIRECTED with realistic roles</li>
+                        </ul>
+                        <div class="alert alert-info">
+                            <small>
+                                <strong>Expected Query Results:</strong><br>
+                                • Actors in Inception: Leonardo DiCaprio, Joseph Gordon-Levitt<br>
+                                • Nolan Movies: Inception, Interstellar<br>
+                                • DiCaprio Co-stars: Joseph Gordon-Levitt (Inception), Jamie Foxx (Django Unchained)
+                            </small>
+                        </div>
+                        <button class="btn btn-warning" id="initSampleDataBtn">Initialize Sample Data</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

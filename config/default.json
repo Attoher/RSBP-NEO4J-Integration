@@ -1,0 +1,12 @@
+{
+    "neo4j": {
+        "uri": "neo4j+s://c5ac7dd8.databases.neo4j.io",
+        "username": "neo4j",
+        "password": "Wn49cJt5TyXAtieXMuovhJxpIa68qAbd2loWV17pNNQ",
+        "database": "neo4j"
+    },
+    "server": {
+        "port": 3000,
+        "host": "localhost"
+    }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "movie-knowledge-graph",
+  "version": "1.0.0",
+  "description": "A simple website that integrates with Neo4j AuraDB to manage and query a movie knowledge graph",
+  "main": "app.js",
+  "scripts": {
+    "start": "node ./src/app.js",
+    "dev": "nodemon ./src/app.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["neo4j", "auradb", "movie", "knowledge-graph", "cypher"],
+  "author": "Your Name",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "neo4j-driver": "^5.5.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^2.0.20"
+  }
+}
